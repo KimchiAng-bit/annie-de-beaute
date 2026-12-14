@@ -154,3 +154,30 @@ html=html.replace('<form class="panel" id="bookingForm">','<p id="bookingLoading
 .replace('</body>','<script>if(document.querySelector("#topic option"))document.getElementById("bookingLoading")?.remove()</script></body>');
 fs.writeFileSync(file,html);
 ANNIE_SITE
+
+# Keep collection shortcuts consistent, including dynamically rendered cards.
+node <<'COLLECTIONS'
+const fs = require('fs');
+const file = 'dist/index.html';
+const shortcuts = `<style>
+#lamfinity,#assata-catalogue{scroll-margin-top:110px}
+#products .category-directory .category-link{min-width:0;overflow-wrap:anywhere}
+#products .category-directory .category-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:600px){#products .category-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+</style><script>
+function updateCollectionLinks(){
+  const directory = document.querySelector('#products .category-directory');
+  if (!directory) return;
+  const diamond = directory.querySelector('a[href="#lamfinity"]');
+  if (diamond) {
+    diamond.classList.add('category-link');
+    if (!diamond.querySelector('[aria-hidden]')) diamond.insertAdjacentHTML('beforeend','<span aria-hidden="true">↗</span>');
+  }
+  const assata = directory.querySelector('a[href="#assata"]');
+  if (assata && document.getElementById('assata-catalogue')) assata.href = '#assata-catalogue';
+}
+window.addEventListener('load',updateCollectionLinks);
+updateCollectionLinks();
+</script>`;
+fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('</body>',shortcuts+'</body>'));
+COLLECTIONS
