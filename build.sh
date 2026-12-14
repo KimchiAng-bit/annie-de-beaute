@@ -113,5 +113,8 @@ for(const [id,selector] of Object.entries(pics)){
 }
 })();`;
 html=html.replace('</head>','<style>.retail-price{font:600 1.15rem/1.45 Georgia,serif;color:#68512f;margin:4px 0 16px;font-variant-numeric:tabular-nums}.retail-price a{text-decoration:underline;text-underline-offset:4px}.ritual-photo{width:100%;background:#f4ede1;overflow:hidden;height:clamp(190px,20vw,270px)}.ritual-photo img{display:block;width:100%;height:100%;object-fit:cover}.ritual-christmas img,.ritual-oxy img{object-fit:contain}</style></head>').replace('</body>','<script>'+enhance+'</script></body>');
+html=html.replaceAll('annie-de-beaute.kimchiangstud.workers.dev','annies-de-beaute.kimchiangstud.workers.dev')
+.replaceAll('DE BEAUTE','DE BEAUTÉ').replaceAll('De Beaute','De Beauté')
+.replace(/<title>.*?<\/title>/,'<title>Annie’s De Beauté | Beauty &amp; Aesthetics in Kota Kinabalu</title>');
 fs.writeFileSync(file,html);
 ANNIE_SITE
