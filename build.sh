@@ -88,6 +88,8 @@ if(count!==56)throw Error('Check ASSATA catalogue: '+count);
 html=html.replaceAll('Explore individual products. Confirm local availability and prices with Annie.','ASSATA online prices · 14 Dec 2026. Ask Annie about availability.').replaceAll('浏览单品，价格及库存请咨询 Annie。','ASSATA 官网价格 · 2026年12月14日。库存请咨询 Annie。')
 .replace(/(<h3[^>]*>Blemish Control Serum<\/h3>)(?!<div class="retail-price")/,'$1'+label(prices['Blemish Control Serum']))
 .replace(/(<h3[^>]*>Hyaluronic Moisturizer &amp; 24Hr Perfection Moisturizing Cream<\/h3>)/,'$1<div class="retail-price" data-en="RM298.00 each" data-zh="每款 RM298.00">RM298.00 each</div>');
+html=html.replace(/<article[^>]*id="assata-(?:moisturizer|blemish)"[\s\S]*?<\/article>/g,c=>c.replaceAll('Price &amp; stock on enquiry','Ask Annie about stock').replaceAll('价格及库存请咨询','库存请咨询 Annie'))
+.replace(/(<h3[^>]*>Cleanser Collection<\/h3>)/,'$1<div class="retail-price">Cleansing Milk · RM398.00<br>Aminolite Gel · RM438.00<br>Cellular Blemish · RM538.00</div>');
 const enhance=`(()=>{
 const track=document.getElementById('loungeTrack'),control=document.getElementById('musicToggle');
 if(track&&control){
@@ -109,6 +111,6 @@ for(const [id,selector] of Object.entries(pics)){
  box.className='ritual-photo ritual-'+id;box.replaceChildren(img);
 }
 })();`;
-html=html.replace('</head>','<style>.retail-price{font:600 1.15rem/1.45 Georgia,serif;color:#68512f;margin:4px 0 16px;font-variant-numeric:tabular-nums}.retail-price a{text-decoration:underline;text-underline-offset:4px}.ritual-photo{background:#f4ede1;overflow:hidden;height:clamp(190px,20vw,270px)}.ritual-photo img{display:block;width:100%;height:100%;object-fit:cover}.ritual-christmas img,.ritual-oxy img{object-fit:contain}</style></head>').replace('</body>','<script>'+enhance+'</script></body>');
+html=html.replace('</head>','<style>.retail-price{font:600 1.15rem/1.45 Georgia,serif;color:#68512f;margin:4px 0 16px;font-variant-numeric:tabular-nums}.retail-price a{text-decoration:underline;text-underline-offset:4px}.ritual-photo{width:100%;background:#f4ede1;overflow:hidden;height:clamp(190px,20vw,270px)}.ritual-photo img{display:block;width:100%;height:100%;object-fit:cover}.ritual-christmas img,.ritual-oxy img{object-fit:contain}</style></head>').replace('</body>','<script>'+enhance+'</script></body>');
 fs.writeFileSync(file,html);
 ANNIE_SITE
