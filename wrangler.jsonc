@@ -4,5 +4,13 @@
   "assets": {
     "directory": "./dist"
   },
-  "workers_dev": true
+  "workers_dev": true,
+  "main": "activity.js",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  }
 }
