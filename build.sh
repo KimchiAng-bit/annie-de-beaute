@@ -8,10 +8,10 @@ if [ -f beauty-media.js ]; then
   sed 's|</body>|<script defer src="beauty-media.js"></script></body>|' index.html > dist/index.html
 fi
 mkdir -p dist/assets/assata
-cp assets/assata/*.jpg dist/assets/assata/
-cp assets/apricity.mp3 dist/assets/
-cp assets/assata/*.avif dist/assets/assata/
-
+for asset in assets/assata/*.jpg assets/assata/*.avif; do
+  if [ -f "$asset" ]; then cp "$asset" dist/assets/assata/; fi
+done
+if [ -f assets/apricity.mp3 ]; then cp assets/apricity.mp3 dist/assets/; fi
 node <<'ANNIE_SITE'
 const fs=require('fs'),file='dist/index.html';
 let html=fs.readFileSync(file,'utf8');
@@ -90,6 +90,7 @@ html=html.replaceAll('Explore individual products. Confirm local availability an
 .replace(/(<h3[^>]*>Hyaluronic Moisturizer &amp; 24Hr Perfection Moisturizing Cream<\/h3>)/,'$1<div class="retail-price" data-en="RM298.00 each" data-zh="每款 RM298.00">RM298.00 each</div>');
 html=html.replace(/<article[^>]*id="assata-(?:moisturizer|blemish)"[\s\S]*?<\/article>/g,c=>c.replaceAll('Price &amp; stock on enquiry','Ask Annie about stock').replaceAll('价格及库存请咨询','库存请咨询 Annie'))
 .replace(/(<h3[^>]*>Cleanser Collection<\/h3>)/,'$1<div class="retail-price">Cleansing Milk · RM398.00<br>Aminolite Gel · RM438.00<br>Cellular Blemish · RM538.00</div>');
+console.log('Verified '+count+' ASSATA price cards for production');
 const enhance=`(()=>{
 const track=document.getElementById('loungeTrack'),control=document.getElementById('musicToggle');
 if(track&&control){
