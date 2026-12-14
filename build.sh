@@ -10,4 +10,4 @@ fi
 mkdir -p dist/assets/assata
 cp assets/assata/*.jpg dist/assets/assata/
 cp assets/apricity.mp3 dist/assets/
-node catalogue-images.mjs
+cp assets/assata/*.avif dist/assets/assata/
