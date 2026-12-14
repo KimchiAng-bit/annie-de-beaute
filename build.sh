@@ -166,7 +166,9 @@ const shortcuts = `<style>
 @media(max-width:600px){#products .category-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style><script>
 function updateCollectionLinks(){
-  const directory = document.querySelector('#products .category-directory');
+    document.querySelectorAll('.category-directory').forEach(styleCollection);
+}
+function styleCollection(directory){
   if (!directory) return;
   const diamond = directory.querySelector('a[href="#lamfinity"]');
   if (diamond) {
