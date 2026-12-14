@@ -142,5 +142,15 @@ html=html
  .replaceAll('价格来自 Annie 的宣传图。预约前请确认优惠期限、内容及名额。Instagram 标注该图为 AI 内容。','预约前，请向 Annie 确认优惠期限、护理内容及名额。Instagram 标注此海报为 AI 内容。')
  .replaceAll('The supplied event photograph identifies ASSATA as a Most Preferred Brand. This is recognition shown for ASSATA, not a personal award or qualification for Annie’s De Beauté.','The event photo shows ASSATA’s Most Preferred Brand recognition.')
  .replace(/所提供的活动照片显示 ASSATA 获评 Most Preferred Brand。此为 ASSATA 品牌荣誉，并非 Annie’s De Beaut[eé] 的个人奖项或资质。/g,'活动照片展示了 ASSATA 品牌获得的 Most Preferred Brand 荣誉。');
+// Load the soundtrack independently of the booking scripts.
+html=html.replace(/data:audio\/mpeg;base64,([A-Za-z0-9+/=]{1024,})/g,(_,data)=>{
+ const bytes=Buffer.from(data,'base64');
+ const path='assets/lounge-'+createHash('sha256').update(bytes).digest('hex').slice(0,20)+'.mp3';
+ fs.writeFileSync('dist/'+path,bytes);
+ return path;
+});
+html=html.replace('<form class="panel" id="bookingForm">','<p id="bookingLoading" class="fine" role="status">Loading appointment options… 正在加载预约选项… <a href="https://wa.me/601126701663">WhatsApp Annie</a></p><form class="panel" id="bookingForm">')
+.replace('</head>','<style>#bookingForm:has(#topic:empty),#bookingLoading:has(+ form #topic option){display:none}</style></head>')
+.replace('</body>','<script>if(document.querySelector("#topic option"))document.getElementById("bookingLoading")?.remove()</script></body>');
 fs.writeFileSync(file,html);
 ANNIE_SITE
