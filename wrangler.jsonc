@@ -1,0 +1,8 @@
+{
+  "name": "annie-de-beaute",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist"
+  },
+  "workers_dev": true
+}
