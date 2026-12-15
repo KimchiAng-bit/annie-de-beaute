@@ -223,11 +223,47 @@ for(const path of ['/collections/all-products/products.json?limit=250','/product
  const img=p.images?.[0]?.src;
  if(!img||!/^https:\/\/(cdn\.shopify\.com|shop\.assataskincare\.com\.my)\//.test(img))continue;
  const u=new URL(img);u.searchParams.set('width','540');
- for(const v of p.variants)records.set(key(p.title)+':'+Number(v.price),{image:u.href,url:shop+'/products/'+p.handle});
+ for(const v of p.variants)records.set(key(p.title)+':'+Number(v.price),{image:u.href,body:p.body_html,variants:p.variants.filter(z=>Number(z.price)===Number(v.price)).map(z=>z.title)});
  }
  if(records.size>=114)break;
  }catch(e){console.log('Store lookup:',e.message)}
 }
+
+function storeLines(raw){
+ return String(raw||'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+ .replace(/<\/?(?:br|p|li|div|h[1-6]|tr|ul|ol)\b[^>]*>/gi,'\n').replace(/<[^>]*>/g,' ')
+ .replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>String.fromCodePoint(Math.min(1114111,n[0]==='x'?parseInt(n.slice(1),16):Number(n)||32)))
+ .replace(/&(\w+);/g,(s,k)=>({nbsp:' ',amp:'&',quot:'"',apos:"'",rsquo:'’',ndash:'–',lt:'<',gt:'>',bull:'•',reg:'®',trade:'™'})[k]||s)
+ .split('\n').map(s=>s.replace(/\s+/g,' ').replace(/ski n\b/gi,'skin').replace(/\s+([.,])/g,'$1').trim()).filter(s=>s.length>1&&!/https?:\/\/|www\.|add to cart|shop now/i.test(s));
+}
+let descriptions=0;
+function productFacts(item,title){
+ const lines=storeLines(item?.body);
+ if(lines.length)descriptions++;
+ const bi=(en,zh)=>'<b data-en="'+attr(en)+'" data-zh="'+attr(zh)+'">'+attr(en)+'</b>';
+ const part=(en,zh,value)=>value?'<div>'+bi(en,zh)+'<p>'+attr(value)+'</p></div>':'';
+ const suitability=/^(?:\*?\s*(?:not )?suitable|skin type|ideal for|recommended for|caution|warning|avoid |do not |not recommended|for external|contraindication|precaution|only for|\*?cabin size)/i;
+ const notes=lines.filter(l=>suitability.test(l));
+ const ing=/^(?:(?:main|active|key|star|principal|essential|hero)\s+)?ingredients?\b\s*[:：-]?\s*/i;
+ const ix=lines.findIndex(l=>ing.test(l));
+ const ingredients=[];
+ if(ix>=0){
+  const first=lines[ix].replace(ing,'').trim();if(first)ingredients.push(first);
+  for(const l of lines.slice(ix+1)){
+   if(suitability.test(l)||/^(?:usage|directions|how to|benefits|application|use |size|volume|texture|results|\*)/i.test(l))break;
+   if(l.length>160)break;
+   ingredients.push(l);if(ingredients.length>=10)break;
+  }
+ }
+ const variants=[...new Set((item?.variants||[]).filter(v=>v&&v!=='Default Title'))].join(' / ');
+ const intro=lines.find(l=>l.length>24&&!suitability.test(l)&&!ing.test(l)&&!ingredients.includes(l)&&!/^(\*|how to|directions|usage|application)/i.test(l));
+ const sentence=intro?.match(/^.{12,}?[.!?](?=\s|$)/)?.[0]||intro||'';
+ const summary=sentence.length<=185&&sentence.split(/\s+/).length<=23?sentence:'';
+ const themes=[[/cleans|makeup remov/i,'Cleansing'],[/hydrat|moisturi/i,'Hydration'],[/sooth|comfort/i,'Comfort'],[/exfolia/i,'Exfoliation'],[/radiance|brighten|glow/i,'Radiance'],[/balanc.*oil|sebum/i,'Oil control'],[/firming|elasticity/i,'Firmness'],[/sun protection|SPF/i,'Sun protection'],[/barrier/i,'Barrier care'],[/eye contour/i,'Eye care']].filter(([pattern])=>pattern.test(title+' '+(intro||''))).map(x=>x[1]).slice(0,3).join(' · ');
+ const facts=part('Store description','品牌介绍（英文）',summary)||part('Care focus','护理重点（英文）',themes);
+ return facts+part('Listed options','官网规格',variants)+part('Featured ingredients','主要成分',ingredients.join(' · '))+part('Suitability & notes','适用情况与注意事项（英文）',notes.join(' ')) || part('Product','产品',title);
+}
+
 const missing=[];
 let matches=0;
 priceBook=priceBook.replace(/<li( hidden)?><span>(.*?)<\/span><strong>(RM[\d,]+)<\/strong><\/li>/g,(_,hide,title,price)=>{
@@ -236,12 +272,14 @@ priceBook=priceBook.replace(/<li( hidden)?><span>(.*?)<\/span><strong>(RM[\d,]+)
  const image=item?.image||archivePhotos.get(key(name));
  if(item)matches++;
  if(!image)missing.push(name);
- const url=item?.url||shop+'/search?type=product&q='+encodeURIComponent(name);
  const message=encodeURIComponent('Hi Annie! I am interested in '+title+' ('+price+' online reference price). Could you confirm the size, price, availability and suitability?');
- return '<li data-name="'+attr(title)+'"'+(hide||'')+'>'+(image?'<a href="'+attr(image)+'" target="_blank" rel="noopener"><img loading="lazy" width="540" height="540" style="height:auto" src="'+attr(image)+'" alt="'+attr(title)+'"></a>':'')+'<span>'+title+'</span><strong>'+price+'</strong><a href="'+attr(url)+'" target="_blank" rel="noopener" data-en="Store details ↗" data-zh="官网详情 ↗">Store details ↗</a><a class="ask-item" data-wa-en="'+attr(decodeURIComponent(message))+'" data-wa-zh="Annie 您好！我想了解 '+attr(title)+'（官网参考价 '+price+'），请问规格、售价、库存和适用肤质是什么？" href="https://wa.me/601126701663?text='+message+'" target="_blank" rel="noopener" data-en="Ask Annie" data-zh="咨询 Annie">Ask Annie</a></li>';
+ return '<li data-name="'+attr(title)+'"'+(hide||'')+'>'+(image?'<button class="item-photo" type="button" aria-haspopup="dialog"><img loading="lazy" width="540" height="540" style="height:auto" src="'+attr(image)+'" alt="'+attr(title)+'"></button>':'')+'<span>'+title+'</span><strong>'+price+'</strong><button type="button" class="item-open" aria-haspopup="dialog" data-en="Product details" data-zh="产品详情">Product details</button><div class="item-source" hidden>'+productFacts(item,title)+'</div><a class="ask-item" data-wa-en="'+attr(decodeURIComponent(message))+'" data-wa-zh="Annie 您好！我想了解 '+attr(title)+'（官网参考价 '+price+'），请问规格、售价、库存和适用肤质是什么？" href="https://wa.me/601126701663?text='+message+'" target="_blank" rel="noopener" data-en="Ask Annie" data-zh="咨询 Annie">Ask Annie</a></li>';
 });
 console.log('Matched store details',matches,'Missing photos',missing.length,missing.join(', '));
 const extras=sections.get('products').replace('id="products"','id="other-brands"').replace(/<div class="intro">[\s\S]*?<\/p>\s*<\/div>/,'').replace(directory,'').replace(/<a [^>]*href="https:\/\/wa.me\/c\/[^"]+"[^>]*>.*?<\/a>/g,'');
+console.log('Store descriptions',descriptions);
+if(matches<114||descriptions<1)throw Error('No store descriptions retrieved');
+priceBook+="<dialog id=\"item-info\" aria-labelledby=\"item-title\"><div class=\"item-body\"><button type=\"button\" class=\"item-close\" aria-label=\"Close / 关闭\">×</button><div class=\"item-head\"><img alt=\"\"><div><h3 id=\"item-title\"></h3><strong></strong></div></div><div class=\"item-facts\"></div><small data-en=\"Source · ASSATA online store. Confirm the current price, ingredients and suitability with Annie.\" data-zh=\"资料来自 ASSATA 网上商店。请向 Annie 确认最新价格、成分和适用情况。\">Source · ASSATA online store. Confirm the current price, ingredients and suitability with Annie.</small><a class=\"btn item-contact\" target=\"_blank\" rel=\"noopener\" data-en=\"Ask Annie on WhatsApp\" data-zh=\"WhatsApp 咨询 Annie\">Ask Annie on WhatsApp</a></div></dialog>\n<style>#pricebook .item-open{border:none;border-radius:0;text-decoration:underline;text-underline-offset:4px;padding:8px;font-size:14px}#pricebook .item-photo{padding:0;border:0;border-radius:12px;width:100%}#item-info{padding:0;margin:auto;width:min(92vw,570px);max-height:86dvh;overflow:auto;border:0;border-radius:18px;background:#fffaf4;color:#422e24;box-shadow:0 20px 80px #271d1736}#item-info:not([open]){display:none}#item-info::backdrop{background:#24191099}.item-body{padding:22px;line-height:1.55}.item-close{display:block;margin-left:auto;background:none;border:0;font-size:26px;width:42px;height:42px;color:inherit;cursor:pointer}.item-head{display:flex;gap:18px;align-items:center}.item-head img{width:34%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:white}#item-title{font:normal clamp(20px,4vw,29px)/1.16 Georgia,serif;margin:0 0 10px;overflow-wrap:anywhere}.item-facts>div>div{padding-top:13px;border-top:1px solid #dfd3bf;margin-top:16px}.item-facts p{margin:5px 0;font-size:15px;overflow-wrap:anywhere}.item-body small{display:block;margin:20px 0;font-size:12px}.item-contact{width:100%}body:has(#item-info[open]){overflow:hidden}</style>\n<script>(()=>{const modal=document.getElementById('item-info'),box=document.getElementById('pricebook');box.addEventListener('click',e=>{const btn=e.target.closest('.item-open,.item-photo');if(!btn)return;const row=btn.closest('li');modal.querySelector('img').src=row.querySelector('img')?.src||'';modal.querySelector('h3').textContent=row.dataset.name;modal.querySelector('strong').textContent=row.querySelector('strong').textContent;modal.querySelector('.item-facts').replaceChildren(row.querySelector('.item-source').cloneNode(true));const facts=modal.querySelector('.item-source');facts.hidden=false;facts.className='';facts.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.getAttribute(document.documentElement.lang.startsWith('zh')?'data-zh':'data-en'));modal.querySelector('.item-contact').href=row.querySelector('.ask-item').href;modal.showModal();modal.scrollTop=0});modal.querySelector('button').onclick=()=>modal.close();modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})})();</script>";
 priceBook+=sections.get('lamfinity').replace('data-en="Ask Annie about LAMFINITY"', 'data-wa-en="Hi Annie, could you share the prices and availability of the LAMFINITY Diamond Skincare Collection?" data-wa-zh="Annie 您好！请问 LAMFINITY 钻石奢护系列的价格和库存如何？" data-en="Ask Annie about LAMFINITY"')+extras;
 
 html=html.replace(/<section [^>]*\bid="photo-gallery"[^>]*>/,tag=>priceBook+tag)
