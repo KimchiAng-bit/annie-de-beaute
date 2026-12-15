@@ -238,11 +238,11 @@ priceBook=priceBook.replace(/<li( hidden)?><span>(.*?)<\/span><strong>(RM[\d,]+)
  if(!image)missing.push(name);
  const url=item?.url||shop+'/search?type=product&q='+encodeURIComponent(name);
  const message=encodeURIComponent('Hi Annie! I am interested in '+title+' ('+price+' online reference price). Could you confirm the size, price, availability and suitability?');
- return '<li data-name="'+attr(title)+'"'+(hide||'')+'>'+(image?'<a href="'+attr(image)+'" target="_blank" rel="noopener"><img loading="lazy" width="540" height="540" style="height:auto" src="'+attr(image)+'" alt="'+attr(title)+'"></a>':'')+'<span>'+title+'</span><strong>'+price+'</strong><a href="'+attr(url)+'" target="_blank" rel="noopener" data-en="Store details ↗" data-zh="官网详情 ↗">Store details ↗</a><a class="ask-item" href="https://wa.me/601126701663?text='+message+'" target="_blank" rel="noopener" data-en="Ask Annie" data-zh="咨询 Annie">Ask Annie</a></li>';
+ return '<li data-name="'+attr(title)+'"'+(hide||'')+'>'+(image?'<a href="'+attr(image)+'" target="_blank" rel="noopener"><img loading="lazy" width="540" height="540" style="height:auto" src="'+attr(image)+'" alt="'+attr(title)+'"></a>':'')+'<span>'+title+'</span><strong>'+price+'</strong><a href="'+attr(url)+'" target="_blank" rel="noopener" data-en="Store details ↗" data-zh="官网详情 ↗">Store details ↗</a><a class="ask-item" data-wa-en="'+attr(decodeURIComponent(message))+'" data-wa-zh="Annie 您好！我想了解 '+attr(title)+'（官网参考价 '+price+'），请问规格、售价、库存和适用肤质是什么？" href="https://wa.me/601126701663?text='+message+'" target="_blank" rel="noopener" data-en="Ask Annie" data-zh="咨询 Annie">Ask Annie</a></li>';
 });
 console.log('Matched store details',matches,'Missing photos',missing.length,missing.join(', '));
 const extras=sections.get('products').replace('id="products"','id="other-brands"').replace(/<div class="intro">[\s\S]*?<\/p>\s*<\/div>/,'').replace(directory,'').replace(/<a [^>]*href="https:\/\/wa.me\/c\/[^"]+"[^>]*>.*?<\/a>/g,'');
-priceBook+=sections.get('lamfinity')+extras;
+priceBook+=sections.get('lamfinity').replace('data-en="Ask Annie about LAMFINITY"', 'data-wa-en="Hi Annie, could you share the prices and availability of the LAMFINITY Diamond Skincare Collection?" data-wa-zh="Annie 您好！请问 LAMFINITY 钻石奢护系列的价格和库存如何？" data-en="Ask Annie about LAMFINITY"')+extras;
 
 html=html.replace(/<section [^>]*\bid="photo-gallery"[^>]*>/,tag=>priceBook+tag)
 .replace(/<a [^>]*href="#booking"[^>]*>/,tag=>'<a href="#products" data-en="Skincare" data-zh="护肤产品">Skincare</a>'+tag);
