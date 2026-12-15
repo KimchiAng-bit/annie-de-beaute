@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p dist
-cp lamfinity.jpg lamfinity.mp4 dist/
+cp annie-lew-portrait.jpeg lamfinity.jpg lamfinity.mp4 dist/
 
 cp index.html annies-de-beaute-logo.png dist/
 # Optional media file supplied separately. Existing deployments work without it.
@@ -252,6 +252,8 @@ html=html.replace(/<(?:main|section)\b[^>]*>(?:(?!<\/?(?:main|section)\b)[\s\S])
  part.replace(/<h[12]\b$/,tag=>'<span class="visit-number">'+String(++pageNumber).padStart(2,'0')+'</span>'+tag));
 html=html.replace('</head>','<style>.visit-number{display:block;width:fit-content;margin:0 0 10px;font:500 13px/1.6 Georgia,serif;letter-spacing:.16em;color:#805e3d;border-bottom:1px solid #bc9766;padding:0 6px 4px}.intro .visit-number{margin-inline:auto}.brand-hero-visual img{object-position:50% 28%}#photo-gallery .photo-gallery-grid,#discover .media-grid{grid-template-columns:minmax(0,580px);justify-content:center}@media(min-width:800px){#start .journey-grid{grid-template-columns:repeat(3,1fr)}}</style></head>');
 
+html=html.replaceAll('assets/photos/cb8addc53609b44caf51abb2.webp','annie-lew-portrait.jpeg')
+ .replace('</head>','<style>.brand-hero-visual img[src*="annie-lew-portrait"],#about img[src*="annie-lew-portrait"]{object-fit:cover;object-position:50% 34%!important}</style></head>');
 fs.writeFileSync(file,html);
 })().catch(e=>{console.error(e);process.exitCode=1});
 ANNIE_SITE
