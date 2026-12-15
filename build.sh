@@ -172,6 +172,7 @@ html=html.replace(/<section [^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g,(bloc
  return id==='start'?'<!--journey-->':'';
 });
 for(const id of order)if(!sections.has(id))throw Error('Missing section '+id);
+sections.set("services",sections.get("services").replaceAll("06 / ","05 / "));
 const links=[['leyoung','LéYoung'],['curve','CURVE'],['lamfinity','LAMFINITY']];
 const directory='<div class="category-directory">'+links.map(([id,name])=>'<a class="category-link" href="#'+id+'"><strong>'+name+'</strong><span aria-hidden="true">↘</span></a>').join('')+'</div>';
 sections.set('products',sections.get('products').replace('<div class="product-grid">',directory+'<div class="product-grid">'));
