@@ -172,7 +172,7 @@ html=html.replace(/<div class="wrap offer-rail">[\s\S]*?<\/p><\/div>/,"").replac
 .replace(/<div class="assata-deals" id="assata-catalogue">[\s\S]*?<div id="curve"/,'<div id="curve"')
 .replace(/function setBrandFilter\(brand\)[^\n]*?function revealBrandAnchor/,'function setBrandFilter(){}function revealBrandAnchor');
 const sections=new Map();
-const order=['start','services','oxy-glow','featured','waxing-guide','offers','consult','about','products','lamfinity','photo-gallery','discover','first-visit'];
+const order=['about','start','services','oxy-glow','featured','waxing-guide','offers','consult','products','lamfinity','photo-gallery','discover','first-visit'];
 html=html.replace(/<section [^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g,(block,id)=>{
  if(id==='assata-showcase')return '';
  if(!order.includes(id))return block;
@@ -189,7 +189,7 @@ sections.set('products',sections.get('products').replace('<div class="product-gr
 html=html.replace('<!--journey-->',()=>order.filter(id=>!['products','lamfinity'].includes(id)).map(id=>sections.get(id)).join('\n'))
 .replace(/<div class="links" id="navLinks">([\s\S]*?)<\/div>/,(_,items)=>{
  const anchors=items.match(/<a [^>]*>.*?<\/a>/g);
- const rank=a=>['home','services','offers','about','products','booking'].indexOf(a.match(/href="#([^"]+)"/)[1]);
+ const rank=a=>['home','about','services','offers','products','booking'].indexOf(a.match(/href="#([^"]+)"/)[1]);
  return '<div class="links" id="navLinks">'+anchors.sort((a,b)=>rank(a)-rank(b)).join('')+'</div>';
 })
 .replace('</head>','<style>.brand-hero-visual img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover}main section[id],#products [id]{scroll-margin-top:105px}#products .category-directory{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px auto}#products .category-link{display:flex;justify-content:space-between;align-items:center;padding:16px}#products .product-grid{grid-template-columns:minmax(0,680px);justify-content:center}@media(max-width:650px){#products .category-directory{grid-template-columns:1fr;gap:6px}#products .category-link{min-height:48px;padding:12px}}</style></head>');
